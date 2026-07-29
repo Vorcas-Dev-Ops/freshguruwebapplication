@@ -1,0 +1,161 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Expense {
+  id          Int      @id @default(autoincrement())
+  date        DateTime @db.Date
+  category    String
+  description String?
+  quantity    String?
+  unitPrice   Decimal? @map("unit_price") @db.Decimal(15, 2)
+  amount      Decimal  @db.Decimal(15, 2)
+  addedBy     String?  @map("added_by")
+  editedBy    String?  @map("edited_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("expenses")
+}
+
+model InvoiceTemplate {
+  templateId      Int                      @id @default(autoincrement()) @map("template_id")
+  templateName    String                   @map("template_name")
+  layoutType      String                   @default("tally") @map("layout_type")
+  invoiceMode     String                   @default("gst-b2b") @map("invoice_mode")
+  isDefault       Boolean                  @default(false) @map("is_default")
+  createdAt       DateTime                 @default(now()) @map("created_at")
+  updatedAt       DateTime                 @updatedAt @map("updated_at")
+  createdBy       Int?                     @map("created_by")
+  templateConfig  Json?                    @default("{}") @map("template_config")
+
+  // One-to-one settings relationships
+  themeSettings   InvoiceThemeSettings?
+  tableSettings   InvoiceTableSettings?
+  taxSettings     InvoiceTaxSettings?
+  companyBranding CompanyBrandingSettings?
+  layoutSettings  InvoiceLayoutSettings?
+  colorSettings   InvoiceColorSettings?
+
+  @@map("invoice_templates")
+}
+
+model InvoiceThemeSettings {
+  id               Int             @id @default(autoincrement())
+  templateId       Int             @unique @map("template_id")
+  template         InvoiceTemplate @relation(fields: [templateId], references: [templateId], onDelete: Cascade)
+  primaryColor     String          @default("#0a4a34") @map("primary_color")
+  borderColor      String          @default("#dbe7df") @map("border_color")
+  headerColor      String          @default("#f0fdf4") @map("header_color")
+  tableHeaderColor String          @default("#ecfdf5") @map("table_header_color")
+  footerColor      String          @default("#f8faf9") @map("footer_color")
+  taxColor         String          @default("#15803d") @map("tax_color")
+  discountColor    String          @default("#b45309") @map("discount_color")
+  fontFamily       String          @default("Inter") @map("font_family")
+  headingWeight    String          @default("bold") @map("heading_weight")
+  lineSpacing      String          @default("comfortable") @map("line_spacing")
+  sectionSpacing   String          @default("comfortable") @map("section_spacing")
+
+  @@map("invoice_theme_settings")
+}
+
+model InvoiceTableSettings {
+  id           Int             @id @default(autoincrement())
+  templateId   Int             @unique @map("template_id")
+  template     InvoiceTemplate @relation(fields: [templateId], references: [templateId], onDelete: Cascade)
+  showItemName Boolean         @default(true) @map("show_item_name")
+  showHsn      Boolean         @default(true) @map("show_hsn")
+  showQty      Boolean         @default(true) @map("show_qty")
+  showRate     Boolean         @default(true) @map("show_rate")
+  showDiscount Boolean         @default(true) @map("show_discount")
+  showTax      Boolean         @default(true) @map("show_tax")
+  showAmount   Boolean         @default(true) @map("show_amount")
+  showBarcode  Boolean         @default(false) @map("show_barcode")
+  showSku      Boolean         @default(false) @map("show_sku")
+  borderStyle  String          @default("solid") @map("border_style")
+  rowSpacing   String          @default("compact") @map("row_spacing")
+  fontSize     String          @default("medium") @map("font_size")
+  minRows      Int             @default(5) @map("min_rows")
+
+  @@map("invoice_table_settings")
+}
+
+model InvoiceTaxSettings {
+  id                 Int             @id @default(autoincrement())
+  templateId         Int             @unique @map("template_id")
+  template           InvoiceTemplate @relation(fields: [templateId], references: [templateId], onDelete: Cascade)
+  showTotalQuantity  Boolean         @default(true) @map("show_total_quantity")
+  showDecimal        Boolean         @default(true) @map("show_decimal")
+  showReceivedAmount Boolean         @default(false) @map("show_received_amount")
+  showBalanceAmount  Boolean         @default(true) @map("show_balance_amount")
+  showPartyBalance   Boolean         @default(false) @map("show_party_balance")
+  showTaxDetails     Boolean         @default(true) @map("show_tax_details")
+  showSavedAmount    Boolean         @default(true) @map("show_saved_amount")
+  showGrouping       Boolean         @default(true) @map("show_grouping")
+  showRoundOff       Boolean         @default(true) @map("show_round_off")
+  showDeliveryCharges Boolean         @default(false) @map("show_delivery_charges")
+  showLoyaltyPoints  Boolean         @default(false) @map("show_loyalty_points")
+  amountWordsFormat  String          @default("Indian") @map("amount_words_format")
+
+  @@map("invoice_tax_settings")
+}
+
+model CompanyBrandingSettings {
+  id                     Int             @id @default(autoincrement())
+  templateId             Int             @unique @map("template_id")
+  template               InvoiceTemplate @relation(fields: [templateId], references: [templateId], onDelete: Cascade)
+  companyName            String          @default("Fresh Guru Wholesale PVT LTD") @map("company_name")
+  tagline                String?         @default("Fresh Fruits & Vegetables Delivered Daily")
+  address                String?         @default("Plot 42, Logistics Park, Near Hebbal Flyover, Bangalore, Karnataka - 560001")
+  gstin                  String?         @default("29AAAAA0000A1Z5")
+  phone                  String?         @default("+91 98765 43210")
+  email                  String?         @default("ops@freshguru.in")
+  website                String?         @default("www.freshguru.in")
+  logoUrl                String?         @map("logo_url")
+  signatureUrl           String?         @map("signature_url")
+  signatureText          String          @default("Authorized Signatory") @map("signature_text")
+  showAuthorizedSignatory Boolean         @default(true) @map("show_authorized_signatory")
+  showDigitalSignature   Boolean         @default(false) @map("show_digital_signature")
+  upiId                  String?         @default("freshguru@upi") @map("upi_id")
+  bankName               String?         @default("HDFC Bank Ltd") @map("bank_name")
+  accountNumber          String?         @default("1234567890") @map("account_number")
+  ifscCode               String?         @default("HDFC0000123") @map("ifsc_code")
+  instructions           String?         @default("Scan & Pay QR")
+  scanAndPay             Boolean         @default(true) @map("scan_and_pay")
+  showLogo               Boolean         @default(true) @map("show_logo")
+
+  @@map("company_branding_settings")
+}
+
+model InvoiceLayoutSettings {
+  id               Int             @id @default(autoincrement())
+  templateId       Int             @unique @map("template_id")
+  template         InvoiceTemplate @relation(fields: [templateId], references: [templateId], onDelete: Cascade)
+  margins          Json?           @default("{}")
+  tableColumns     Json?           @default("{}") @map("table_columns")
+  spacing          Json?           @default("{}")
+  textSizes        Json?           @default("{}") @map("text_sizes")
+  headerVisibility Json?           @default("{}") @map("header_visibility")
+  updatedAt        DateTime        @default(now()) @map("updated_at")
+
+  @@map("invoice_layout_settings")
+}
+
+model InvoiceColorSettings {
+  id           Int             @id @default(autoincrement())
+  templateId   Int             @unique @map("template_id")
+  template     InvoiceTemplate @relation(fields: [templateId], references: [templateId], onDelete: Cascade)
+  headerColor  String?         @map("header_color")
+  borderColor  String?         @map("border_color")
+  tableColor   String?         @map("table_color")
+  taxColor     String?         @map("tax_color")
+  accentColor  String?         @map("accent_color")
+  footerColor  String?         @map("footer_color")
+  updatedAt    DateTime        @default(now()) @map("updated_at")
+
+  @@map("invoice_color_settings")
+}

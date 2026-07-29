@@ -1,0 +1,76 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Address {
+  id            Int      @id @default(autoincrement())
+  partnerId     Int      @map("partner_id") // References Auth.Partner.id
+  type          String   @default("Shop") // Shop, Godown, Other
+  addressLine1  String   @map("address_line_1")
+  addressLine2  String?  @map("address_line_2")
+  city          String
+  state         String
+  zipCode       String   @map("zip_code")
+  isDefault     Boolean  @default(false) @map("is_default")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("addresses")
+}
+
+model Wallet {
+  id            Int      @id @default(autoincrement())
+  partnerId     Int      @unique @map("partner_id")
+  balance       Decimal  @default(0.00) @db.Decimal(15, 2)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("wallets")
+}
+
+model WalletTransaction {
+  id            Int      @id @default(autoincrement())
+  partnerId     Int      @map("partner_id")
+  amount        Decimal  @db.Decimal(15, 2)
+  type          String   // Credit, Debit
+  description   String?
+  referenceId   String?  @map("reference_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("wallet_transactions")
+}
+
+model Reward {
+  id            Int      @id @default(autoincrement())
+  partnerId     Int      @unique @map("partner_id")
+  points        Int      @default(0)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("rewards")
+}
+
+model RewardTransaction {
+  id            Int      @id @default(autoincrement())
+  partnerId     Int      @map("partner_id")
+  points        Int      
+  type          String   // Earned, Redeemed
+  description   String?
+  referenceId   String?  @map("reference_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("reward_transactions")
+}
+
+model Referral {
+  id              Int      @id @default(autoincrement())
+  referrerId      Int      @map("referrer_id")
+  referredPhone   String   @map("referred_phone")
+  status          String   @default("Pending") // Pending, Successful
+  rewardCredited  Boolean  @default(false) @map("reward_credited")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("referrals")
+}

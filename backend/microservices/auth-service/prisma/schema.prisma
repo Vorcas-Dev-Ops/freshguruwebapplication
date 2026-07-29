@@ -1,0 +1,91 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Admin {
+  id               Int                @id @default(autoincrement())
+  email            String             @unique
+  password         String
+  name             String
+  role             String             @default("Main Admin")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  logs             AdminLog[]
+  activityLogs     ActivityLog[]
+
+  @@map("admins")
+}
+
+model AdminLog {
+  id           Int       @id @default(autoincrement())
+  adminId      Int       @map("admin_id")
+  admin        Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  loginTime    DateTime  @default(now()) @map("login_time")
+  logoutTime   DateTime? @map("logout_time")
+  sessionToken String?   @map("session_token")
+
+  @@map("admin_logs")
+}
+
+model Partner {
+  id             Int      @id @default(autoincrement())
+  partnerId      String   @unique @map("partner_id")
+  name           String
+  phone          String?
+  email          String?
+  shopName       String?  @map("shop_name")
+  businessName   String?  @map("business_name")
+  type           String?
+  location       String?
+  referralCode   String?  @map("referral_code")
+  status         String   @default("pending")
+  creditBalance  Decimal  @default(0.00) @map("credit_balance") @db.Decimal(15, 2)
+  loyaltyPoints  Int      @default(0) @map("loyalty_points")
+  imageUrl       String?  @map("image_url")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("partners")
+}
+
+model ActivityLog {
+  id         Int      @id @default(autoincrement())
+  adminId    Int      @map("admin_id")
+  admin      Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  action     String
+  entityName String?  @map("entity_name")
+  details    String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("activity_logs")
+}
+
+model Driver {
+  id          Int      @id @default(autoincrement())
+  driverId    String   @unique @map("driver_id")
+  name        String
+  status      String   @default("Active")
+  vehicle     String?
+  contact     String?
+  username    String   @unique
+  password    String
+  totalOrders Int      @default(0) @map("total_orders")
+  rating      Decimal  @default(5.0) @db.Decimal(3, 1)
+  imageUrl    String?  @map("image_url")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("drivers")
+}
+
+model OTP {
+  id        Int      @id @default(autoincrement())
+  phone     String
+  code      String
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("otps")
+}

@@ -1,0 +1,31 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Backup {
+  id              Int      @id @default(autoincrement())
+  filename        String
+  type            String
+  size            BigInt?
+  status          String   @default("Success")
+  storageLocation String   @default("Local") @map("storage_location")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("backups")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  type      String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("notifications")
+}

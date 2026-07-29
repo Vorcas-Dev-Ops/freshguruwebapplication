@@ -1,0 +1,86 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Order {
+  id               Int         @id @default(autoincrement())
+  orderId          String      @unique @map("order_id")
+  partnerId        Int?        @map("partner_id")
+  customerName     String      @map("customer_name")
+  addressId        Int?        @map("address_id")
+  deliveryLocation String      @map("delivery_location")
+  totalAmount      Decimal     @map("total_amount") @db.Decimal(15, 2)
+  loyaltyPoints    Int         @default(0) @map("loyalty_points")
+  status           String      @default("Ready for Dispatch")
+  driverId         Int?        @map("driver_id")
+  deliverySlot     String?     @map("delivery_slot")
+  zone             String?
+  dispatchTime     DateTime?   @map("dispatch_time")
+  paymentStatus    String      @default("Credit") @map("payment_status")
+  paymentMethod    String      @default("Credit") @map("payment_method")
+  customerId       String?     @map("customer_id")
+  shopId           String?     @map("shop_id")
+  confirmedAt      DateTime?   @map("confirmed_at")
+  assignedAt       DateTime?   @map("assigned_at")
+  pickedUpAt       DateTime?   @map("picked_up_at")
+  outForDeliveryAt DateTime?   @map("out_for_delivery_at")
+  deliveredAt      DateTime?   @map("delivered_at")
+  cancelledAt      DateTime?   @map("cancelled_at")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  items            OrderItem[]
+  auditLogs        OrderAuditLog[]
+
+  @@map("orders")
+}
+
+model OrderAuditLog {
+  id           Int      @id @default(autoincrement())
+  orderId      Int      @map("order_id")
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  action       String
+  message      String
+  timestamp    DateTime @default(now())
+
+  @@map("order_audit_logs")
+}
+
+model OrderItem {
+  id           Int      @id @default(autoincrement())
+  orderId      Int      @map("order_id")
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    Int?     @map("product_id")
+  productName  String?  @map("product_name")
+  quantity     Decimal  @db.Decimal(10, 2)
+  unit         String?
+  priceAtOrder Decimal  @map("price_at_order") @db.Decimal(15, 2)
+
+  @@map("order_items")
+}
+
+model Cart {
+  id            Int        @id @default(autoincrement())
+  partnerId     Int        @unique @map("partner_id")
+  totalAmount   Decimal    @default(0.00) @map("total_amount") @db.Decimal(15, 2)
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  items         CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id            Int      @id @default(autoincrement())
+  cartId        Int      @map("cart_id")
+  cart          Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId     Int      @map("product_id")
+  productName   String?  @map("product_name")
+  quantity      Decimal  @db.Decimal(10, 2)
+  unit          String?
+  price         Decimal  @db.Decimal(15, 2)
+  
+  @@map("cart_items")
+}

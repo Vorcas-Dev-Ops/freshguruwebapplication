@@ -1,0 +1,26 @@
+{
+  "name": "fgadmin-microservices",
+  "version": "1.0.0",
+  "description": "Root package to run all microservices locally",
+  "scripts": {
+    "start": "concurrently \"npm run start:gateway\" \"npm run start:auth\" \"npm run start:inventory\" \"npm run start:order\" \"npm run start:finance\" \"npm run start:analytics\" \"npm run start:notification\" \"npm run start:customer\" \"npm run start:support\"",
+    "start:gateway": "cd microservices/gateway && npm start",
+    "start:auth": "cd microservices/auth-service && npm start",
+    "start:inventory": "cd microservices/inventory-service && npm start",
+    "start:order": "cd microservices/order-service && npm start",
+    "start:finance": "cd microservices/finance-service && npm start",
+    "start:analytics": "cd microservices/analytics-service && npm start",
+    "start:notification": "cd microservices/notification-service && npm start",
+    "start:customer": "cd microservices/customer-service && npm start",
+    "start:support": "cd microservices/support-service && npm start",
+    "install:all": "npm install && cd microservices/gateway && npm install && cd ../auth-service && npm install && cd ../inventory-service && npm install && cd ../order-service && npm install && cd ../finance-service && npm install && cd ../analytics-service && npm install && cd ../notification-service && npm install && cd ../customer-service && npm install && cd ../support-service && npm install"
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2",
+    "express-rate-limit": "^8.5.2",
+    "express-slow-down": "^3.1.0",
+    "helmet": "^8.2.0",
+    "rate-limit-redis": "^5.0.0",
+    "redis": "^6.1.0"
+  }
+}

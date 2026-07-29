@@ -1,0 +1,39 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("categories")
+}
+
+model Product {
+  id            Int         @id @default(autoincrement())
+  sku           String      @unique
+  name          String
+  hsn           String?
+  category      String
+  purchasePrice Decimal?    @default(0.00) @map("purchase_price") @db.Decimal(15, 2)
+  retailPrice   Decimal?    @default(0.00) @map("retail_price") @db.Decimal(15, 2)
+  discount      Decimal?    @default(0.00) @db.Decimal(5, 2)
+  unit          String      @default("kg")
+  quantity      Int         @default(0)
+  minQuantity   Int         @default(1) @map("min_quantity")
+  taxType       String?     @default("GST 5%") @map("tax_type")
+  enabled       Boolean     @default(true)
+  imageUrl      String?     @map("image_url")
+  description   String?
+  salesCount    Int         @default(0) @map("sales_count")
+  minOrderQty   Decimal?    @default(1.0) @map("min_order_qty") @db.Decimal(10, 2)
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  @@map("products")
+}

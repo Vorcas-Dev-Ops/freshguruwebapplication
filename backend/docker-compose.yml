@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  gateway:
+    build: ./microservices/gateway
+    ports:
+      - "5055:5055"
+    environment:
+      - PORT=5055
+      - AUTH_SERVICE_URL=http://auth-service:5056
+      - INVENTORY_SERVICE_URL=http://inventory-service:5057
+      - ORDER_SERVICE_URL=http://order-service:5058
+      - FINANCE_SERVICE_URL=http://finance-service:5059
+      - ANALYTICS_SERVICE_URL=http://analytics-service:5060
+      - NOTIFICATION_SERVICE_URL=http://notification-service:5061
+      - CUSTOMER_SERVICE_URL=http://customer-service:5062
+    depends_on:
+      - auth-service
+      - inventory-service
+      - order-service
+      - finance-service
+      - analytics-service
+      - notification-service
+      - customer-service
+
+  auth-service:
+    build: ./microservices/auth-service
+    ports:
+      - "5056:5056"
+    environment:
+      - PORT=5056
+    env_file:
+      - ./microservices/auth-service/.env
+
+  inventory-service:
+    build: ./microservices/inventory-service
+    ports:
+      - "5057:5057"
+    environment:
+      - PORT=5057
+    env_file:
+      - ./microservices/inventory-service/.env
+
+  order-service:
+    build: ./microservices/order-service
+    ports:
+      - "5058:5058"
+    environment:
+      - PORT=5058
+    env_file:
+      - ./microservices/order-service/.env
+
+  finance-service:
+    build: ./microservices/finance-service
+    ports:
+      - "5059:5059"
+    environment:
+      - PORT=5059
+    env_file:
+      - ./microservices/finance-service/.env
+
+  analytics-service:
+    build: ./microservices/analytics-service
+    ports:
+      - "5060:5060"
+    environment:
+      - PORT=5060
+    env_file:
+      - ./microservices/analytics-service/.env
+
+  notification-service:
+    build: ./microservices/notification-service
+    ports:
+      - "5061:5061"
+    environment:
+      - PORT=5061
+    env_file:
+      - ./microservices/notification-service/.env
+
+  customer-service:
+    build: ./microservices/customer-service
+    ports:
+      - "5062:5062"
+    environment:
+      - PORT=5062
+    env_file:
+      - ./microservices/customer-service/.env
